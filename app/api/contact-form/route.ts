@@ -1,8 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { Resend } from "resend"
 
-const resend = new Resend("re_JY3XeBGV_DjPRmF3ubF4A25LAjc3vNvfL")
-
 // Email validation function
 const validateEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -52,6 +50,13 @@ Submitted at: ${new Date().toLocaleString()}
 ---
 This email was sent from the DevMora website contact form.
     `
+
+    // Read the server-side API key only when sending email.
+    const apiKey = process.env.RESEND_API_KEY
+    if (!apiKey) {
+      return NextResponse.json({ error: "Email service is not configured" }, { status: 503 })
+    }
+    const resend = new Resend(apiKey)
 
     // Send email using Resend
     const { data, error } = await resend.emails.send({
